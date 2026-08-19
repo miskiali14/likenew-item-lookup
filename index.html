@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Like New Laundry — Find My Item</title>
+<style>
+  :root {
+    --brand-50: #f5f3fa;
+    --brand-100: #e9e4f4;
+    --brand-400: #9a7cc4;
+    --brand-500: #8560ab;
+    --brand-600: #6d4698;
+    --brand-700: #5a3980;
+    --slate-200: #e2e8f0;
+    --slate-400: #94a3b8;
+    --slate-500: #64748b;
+    --slate-600: #475569;
+    --slate-700: #334155;
+    --slate-800: #1e293b;
+    --amber-50: #fffbeb;
+    --amber-200: #fde68a;
+    --amber-700: #b45309;
+    --emerald-50: #ecfdf5;
+    --emerald-200: #a7f3d0;
+    --emerald-700: #047857;
+    --red-600: #dc2626;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: linear-gradient(to bottom, var(--brand-50), #ffffff);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    color: var(--slate-700);
+  }
+  header {
+    padding: 32px 16px 20px;
+    text-align: center;
+  }
+  header .logo {
+    width: 56px;
+    height: 56px;
+    margin-bottom: 10px;
+  }
+  header h1 {
+    margin: 0;
+    font-size: 1.9rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--brand-700);
+  }
+  header p {
+    margin: 6px 0 0;
+    color: var(--slate-500);
+    font-size: 0.9rem;
+  }
+  main {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    padding: 0 16px 60px;
+  }
+  .wrap { width: 100%; max-width: 520px; }
+  .card {
+    background: #fff;
+    border: 1px solid var(--slate-200);
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+  }
+  label {
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--slate-700);
+    margin-bottom: 10px;
+  }
+  .search-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #f8fafc;
+    border: 1px solid var(--slate-200);
+    border-radius: 12px;
+    padding: 12px 16px;
+  }
+  .search-box:focus-within {
+    outline: 2px solid var(--brand-400);
+    outline-offset: 1px;
+  }
+  .search-box svg { flex-shrink: 0; color: var(--slate-400); }
+  .search-box input {
+    border: none;
+    background: transparent;
+    outline: none;
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--slate-700);
+    width: 100%;
+  }
+  .error-msg {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--red-600);
+    font-size: 0.85rem;
+    margin-top: 10px;
+  }
+  button.search-btn {
+    width: 100%;
+    margin-top: 12px;
+    background: var(--brand-600);
+    color: #fff;
+    font-weight: 600;
+    border: none;
+    border-radius: 12px;
+    padding: 13px;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  button.search-btn:hover { background: var(--brand-700); }
+  button.search-btn:disabled { opacity: 0.6; cursor: default; }
+
+  .results { margin-top: 22px; display: flex; flex-direction: column; gap: 12px; }
+  .result-card {
+    background: #fff;
+    border: 1px solid var(--slate-200);
+    border-radius: 16px;
+    padding: 18px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+  }
+  .result-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .result-name { font-weight: 700; color: var(--slate-800); margin: 0; }
+  .result-meta { font-size: 0.75rem; color: var(--slate-400); margin: 3px 0 0; }
+  .badge {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .badge.held { background: var(--amber-50); color: var(--amber-700); border: 1px solid var(--amber-200); }
+  .badge.claimed { background: var(--emerald-50); color: var(--emerald-700); border: 1px solid var(--emerald-200); }
+  .result-desc { font-size: 0.875rem; color: var(--slate-600); margin: 12px 0 0; }
+  .held-note {
+    font-size: 0.8rem;
+    color: var(--amber-700);
+    background: var(--amber-50);
+    border: 1px solid var(--amber-200);
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin: 12px 0 0;
+    line-height: 1.4;
+  }
+
+  .empty-state {
+    text-align: center;
+    color: var(--slate-400);
+    font-size: 0.875rem;
+    background: #fff;
+    border: 1px solid var(--slate-200);
+    border-radius: 16px;
+    padding: 32px 20px;
+  }
+
+  footer {
+    text-align: center;
+    font-size: 0.75rem;
+    color: var(--slate-400);
+    padding-bottom: 24px;
+  }
+</style>
+</head>
+<body>
+  <header>
+    <img src="likenew-logo.png" alt="Likenew" class="logo" />
+    <h1>Likenew</h1>
+    <p>Find an item you left behind</p>
+  </header>
+
+  <main>
+    <div class="wrap">
+      <form class="card" id="searchForm">
+        <label for="q">Search by your name, ID, or phone number</label>
+        <div class="search-box">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          <input type="text" id="q" placeholder="E.g. Ahmed Zaki, 11250, or 0615..." autocomplete="off" />
+        </div>
+        <div class="error-msg" id="errorMsg" style="display:none;"></div>
+        <button type="submit" class="search-btn" id="searchBtn">Search</button>
+      </form>
+
+      <div class="results" id="results"></div>
+    </div>
+  </main>
+
+  <footer>Have questions? Visit your branch or contact staff directly.</footer>
+
+<script>
+  // Point this at wherever the Likenew Laundry backend is deployed.
+  // Local testing: http://localhost:3000
+  // Production: your Vercel URL, e.g. https://likenew-laundry.vercel.app
+  const API_BASE = "http://localhost:3000";
+
+  const form = document.getElementById('searchForm');
+  const input = document.getElementById('q');
+  const btn = document.getElementById('searchBtn');
+  const errorMsg = document.getElementById('errorMsg');
+  const resultsEl = document.getElementById('results');
+
+  function escapeHtml(str) {
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  function showError(msg) {
+    errorMsg.style.display = 'flex';
+    errorMsg.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg> ${escapeHtml(msg)}`;
+  }
+
+  function clearError() {
+    errorMsg.style.display = 'none';
+    errorMsg.innerHTML = '';
+  }
+
+  function renderResults(items) {
+    if (items.length === 0) {
+      resultsEl.innerHTML = `<div class="empty-state">No matching items found. Please check your details or visit the branch.</div>`;
+      return;
+    }
+    resultsEl.innerHTML = items.map((item) => {
+      const isClaimed = item.status === 'CLAIMED';
+      const badgeClass = isClaimed ? 'claimed' : 'held';
+      const badgeIcon = isClaimed
+        ? '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>'
+        : '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>';
+      const badgeLabel = isClaimed ? 'Already Claimed' : 'Held at Branch';
+      const heldNote = isClaimed ? '' : `
+          <p class="held-note">Macmiil, waan kuu haynaa amaanadaada — fadlan ka doono Xarunta ${escapeHtml(item.branch)}.</p>`;
+      return `
+        <div class="result-card">
+          <div class="result-top">
+            <div>
+              <p class="result-name">${escapeHtml(item.customerName)}</p>
+              <p class="result-meta">${escapeHtml(item.branch)} branch &middot; ID ${escapeHtml(item.customerId)} &middot; ${escapeHtml(item.date)}</p>
+            </div>
+            <span class="badge ${badgeClass}">${badgeIcon} ${badgeLabel}</span>
+          </div>
+          <p class="result-desc">${escapeHtml(item.description)}</p>${heldNote}
+        </div>
+      `;
+    }).join('');
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const q = input.value.trim();
+    clearError();
+
+    if (q.length < 3) {
+      showError('Please enter at least 3 characters (your name, ID, or phone number).');
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = 'Searching...';
+    resultsEl.innerHTML = '';
+
+    try {
+      const res = await fetch(`${API_BASE}/api/public/customer-items/search?q=${encodeURIComponent(q)}`);
+      const data = await res.json();
+      if (!res.ok) {
+        showError(data.message || 'Something went wrong. Please try again.');
+      } else {
+        renderResults(data);
+      }
+    } catch (err) {
+      showError('Could not reach the server. Please check your connection and try again.');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Search';
+    }
+  });
+</script>
+</body>
+</html>
